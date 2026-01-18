@@ -1,5 +1,6 @@
 import numpy as np
 import random
+import matplotlib.pyplot as plt
 
 # ---------- 1. 构造 2x2 矩阵乘法张量 ----------
 def build_mm_tensor_2x2():
@@ -39,15 +40,30 @@ def outer3(u, v, w):
     return np.einsum("i,j,k->ijk", u, v, w)
 
 
+def plot_error_curve(best_error_history):
+    plt.figure(figsize=(8, 5))
+    plt.plot(best_error_history)
+    plt.xlabel("Search Steps")
+    plt.ylabel("Minimum Error So Far")
+    plt.title("Minimum Error vs Search Steps")
+    plt.grid(True)
+    plt.show()
+
+
+
 # ---------- 3. 随机搜索分解 ----------
+
+
 def random_search(T, R=7, trials=200000):
     """
     尝试用 R 个秩一张量拟合 T
+    同时记录最小误差随搜索步数的变化
     """
     best_error = np.inf
     best_factors = None
+    best_error_history = []
 
-    for _ in range(trials):
+    for step in range(1, trials + 1):
         approx = np.zeros_like(T, dtype=int)
         factors = []
 
@@ -62,16 +78,22 @@ def random_search(T, R=7, trials=200000):
             best_error = error
             best_factors = factors
 
+        # ⭐ 记录当前“截至此步”的最小误差
+        best_error_history.append(best_error)
+
         if error == 0:
-            print(f"✅ 找到精确分解！R = {R}")
+            print(f"✅ 找到精确分解！R = {R}, step = {step}")
+            plot_error_curve(best_error_history)
             return factors
 
     print(f"❌ 未找到精确分解，最小误差 = {best_error}")
+    plot_error_curve(best_error_history)
     return best_factors
 
 
+
 # ---------- 4. 运行搜索 ----------
-factors = random_search(T, R=7, trials=3000000)
+factors = random_search(T, R=7, trials=1000000)
 
 if factors is not None:
     print("\n示例秩一分量：")
